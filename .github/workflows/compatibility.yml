@@ -1,0 +1,40 @@
+name: NestJS compatibility
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: NestJS ${{ matrix.nest.version }} / Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+        nest:
+          - { version: 9, config: 3, metadata: '0.1' }
+          - { version: 10, config: 4, metadata: '0.2' }
+          - { version: 11, config: 4, metadata: '0.2' }
+          - { version: 12, config: 12, metadata: '0.2' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Select NestJS version (lockfile defaults to v11)
+        if: matrix.nest.version != 11
+        run: |
+          npm install --no-save @nestjs/common@${{ matrix.nest.version }} \
+            @nestjs/core@${{ matrix.nest.version }} @nestjs/testing@${{ matrix.nest.version }} \
+            @nestjs/config@${{ matrix.nest.config }} reflect-metadata@${{ matrix.nest.metadata }}
+      - run: npm run build
+      - run: ./dockers/up.sh
+      - run: npm test
+      - name: Install packed library in a standalone application
+        if: matrix.node == 22
+        run: bash test/consumer.sh

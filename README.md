@@ -4,6 +4,22 @@
 A Couchbase module for [Nestjs](https://github.com/nestjs/nest), built on top of the ODM [ottoman 2.x](https://v2.ottomanjs.com/)
 
 
+## Compatibility
+
+| NestJS | Node.js versions in CI | `@nestjs/config` used in tests |
+| --- | --- | --- |
+| 9 | 20, 22, 24 | 3 |
+| 10 | 20, 22, 24 | 4 |
+| 11 | 20, 22, 24 | 4 |
+| 12 | 20, 22, 24 | 12 |
+
+Use matching major versions of `@nestjs/common` and `@nestjs/core` and install
+`ottoman` 2.5.1 or later within 2.x. `@nestjs/config` is optional for consumers.
+The library retains its Node.js 18 minimum for older NestJS applications.
+NestJS 11 and 12 require at least Node.js 20. For NestJS 12, prefer Node.js
+22.12+ or 24 for CommonJS loading of ES modules and dependency compatibility.
+Node.js 20.19.x passes the integration tests but `file-type` 22 requires Node.js 22+.
+
 ## Supported Couchbase version
 
 - Server version 6.x, 7.x
@@ -28,6 +44,9 @@ npm install nestjs-ottoman --save
 
 
 1. Import `CouchbaseModule` in the root App module(or whatever other module that contains other modules), this provides initialized ottoman connection instance that is available to other modules by injection.
+Register the root once. If multiple modules need to import it, reuse the same
+dynamic module object. NestJS 11+ can create separate connection pools for
+separate calls to `forRoot()` or `forRootAsync()` with identical settings.
 Use `CouchbaseModule.forRootAsync()` if the module options depend on asynchronous processing.
 You can also bootstrap multiple Ottoman connections corresponding to different cluster/buckets in one `CouchbaseModule`.
 
@@ -223,22 +242,23 @@ When create indexes of different models, same index name may cause conflict, in 
 
 ## Installation
 
+Use Node.js 22.12+ or 24 and npm. The lockfile defaults to NestJS 11.
+
 ```bash
-$ yarn install
+npm ci
+npm run build
 ```
 
 ## Test
 
-Bootstrap the Couchbase servcie.
-```
-$ ./dockers/up.sh
-```
-
-Run the test code
+Start a fresh Couchbase instance using Docker Compose v2, then run the
+integration tests and the standalone consumer check:
 
 ```bash
-$ yarn test
-
+./dockers/up.sh
+npm test
+bash test/consumer.sh
+./dockers/down.sh
 ```
 
 

@@ -15,6 +15,7 @@ lerna-debug.log*
 .DS_Store
 
 # Tests
+/.test-dist
 /coverage
 /.nyc_output
 /test/coverage

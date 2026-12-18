@@ -6,8 +6,8 @@ import { CreateCatDto } from './create-cat.dto';
 @Injectable()
 export class CatsService {
   constructor(
-    @InjectModel(CatModelDefinition.name) private catsModel: Model<any>,
-    @InjectConnections() private connections: Map<string, Ottoman>,
+    @InjectModel(CatModelDefinition.name) readonly catsModel: Model<any>,
+    @InjectConnections() readonly connections: Map<string, Ottoman>,
   ) {}
 
   async create(createCatDto: CreateCatDto): Promise<any> {

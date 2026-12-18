@@ -8,13 +8,7 @@ services:
       - '11210:11210'
       - '18091-18093:18091-18093'
     healthcheck:
-      test:
-        - CMD
-        - couchbase-cli
-        - server-info
-        - '--cluster=couchbase:8091'
-        - '--username=Administrator'
-        - '--password=password'
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:8091/pools']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,4 +16,3 @@ services:
       - cb7
 networks:
   cb7: null
-
