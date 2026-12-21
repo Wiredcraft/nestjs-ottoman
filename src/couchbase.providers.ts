@@ -97,20 +97,33 @@ export function createCouchbaseProviders(
       ...providers,
       {
         provide: getModelToken(option.name),
-        useFactory: async (connections: Map<string, Ottoman>) => {
+        useFactory: async (
+          connections: Map<string, Ottoman>,
+          connectionConfigs:
+            | CouchbaseConnectionConfig
+            | CouchbaseConnectionConfig[],
+        ) => {
           const connection: Ottoman = connections.get(connectionName);
           if (!connection) {
             throw new Error(`connectionName: ${connectionName} not found`);
           }
+          const configs = Array.isArray(connectionConfigs)
+            ? connectionConfigs
+            : [connectionConfigs];
+          const connectionConfig = configs.find(
+            (config) => config.connectionName === connectionName,
+          );
           const model = connection.model(
             option.name,
             option.schema,
             option.modelOptions,
           );
-          await connection.ensureCollections();
+          if (connectionConfig?.ensureCollections) {
+            await connection.ensureCollections();
+          }
           return model;
         },
-        inject: [getConnectionsToken()],
+        inject: [getConnectionsToken(), getModuleOptionsToken()],
       },
     ],
     [] as Provider[],

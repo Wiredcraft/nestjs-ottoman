@@ -7,6 +7,8 @@ export interface CouchbaseConnectionConfig {
   connectionName: string;
   collectionName?: string;
   scopeName?: string;
+  /** Automatically create model scopes and collections during initialization. */
+  ensureCollections?: boolean;
   ottomanConnectionOptions: ConnectOptions;
   debug?: boolean;
   keyGenerator?: (params: { metadata: any }) => string;
