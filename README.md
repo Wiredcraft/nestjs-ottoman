@@ -86,6 +86,9 @@ The configuration file looks like,
 export default () => ({
   couchbase: {
     connectionName: 'cat',
+    // Set to true to let Ottoman create configured scopes and collections.
+    // By default, create them in Couchbase before starting the application.
+    ensureCollections: false,
     ottomanConnectionOptions: {
       connectionString: 'couchbase://localhost',
       bucketName: 'cat_bucket',
@@ -96,6 +99,14 @@ export default () => ({
 });
 
 ```
+
+Collection provisioning is disabled by default. Set `ensureCollections: true`
+on a connection configuration to call Ottoman's `ensureCollections()` when a
+model for that connection is initialized. If provisioning is disabled, create
+the configured scopes and collections in Couchbase before starting the
+application. This can be useful with Couchbase Community Edition, which does
+not support the collection `maxTTL` setting sent by Ottoman during automatic
+provisioning.
 
 
 2. Define an Ottoman Model and schema, user `CouchbaseModule.forFeature()` to initialize and inject the Model object to other app modules.

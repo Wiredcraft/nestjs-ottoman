@@ -2,7 +2,9 @@ import { strict as assert } from 'node:assert';
 import { after, before, describe, it, mock } from 'node:test';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { Ottoman } from 'ottoman';
 import { CouchbaseModule } from '../src';
+import { getConnectionsToken } from '../src/utils';
 import { CatsModule } from './fixtures/cats.module';
 import { CatsService } from './fixtures/cats.service';
 import configuration from './fixtures/configuration';
@@ -14,6 +16,32 @@ function asyncRoot(key: keyof ReturnType<typeof configuration>) {
     useFactory: async (config: ConfigService) => config.get(key),
     inject: [ConfigService],
   });
+}
+
+async function ensureTestCollection(moduleRef: TestingModule) {
+  const connections = moduleRef.get<Map<string, Ottoman>>(
+    getConnectionsToken(),
+  );
+  const connection = connections.values().next().value;
+  if (!connection) {
+    throw new Error('No Couchbase connection available for test collection');
+  }
+
+  try {
+    await connection.collectionManager.createCollection({
+      name: 'Cat',
+      scopeName: '_default',
+    });
+  } catch (error) {
+    if (
+      typeof error !== 'object' ||
+      error === null ||
+      !('name' in error) ||
+      error.name !== 'CollectionExistsError'
+    ) {
+      throw error;
+    }
+  }
 }
 
 for (const { name, root, feature, connection } of [
@@ -44,6 +72,7 @@ for (const { name, root, feature, connection } of [
       moduleRef = await Test.createTestingModule({
         imports: [root, feature],
       }).compile();
+      await ensureTestCollection(moduleRef);
       await moduleRef.init();
       service = moduleRef.get(CatsService);
     });

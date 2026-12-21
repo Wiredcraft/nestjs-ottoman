@@ -1,6 +1,7 @@
 export default () => ({
   couchbase: {
     connectionName: 'cat',
+    ensureCollections: false,
     ottomanConnectionOptions: {
       connectionString: 'couchbase://localhost',
       bucketName: 'test_bucket',
@@ -11,6 +12,7 @@ export default () => ({
   multiple_connections: [
     {
       connectionName: 'cat',
+      ensureCollections: false,
       ottomanConnectionOptions: {
         connectionString: 'couchbase://localhost',
         bucketName: 'test_bucket',
@@ -21,6 +23,7 @@ export default () => ({
     {
       connectionName: 'pets',
       collectionName: 'pet',
+      ensureCollections: false,
       ottomanConnectionOptions: {
         connectionString: 'couchbase://localhost',
         bucketName: 'test_bucket',
